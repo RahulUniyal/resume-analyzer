@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResumeFit – check your resume against any job</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f6; --paper:#ffffff; --ink:#14213d; --muted:#5b6784; --line:#d5dbe8;
+  --ok:#14805a; --ok-bg:#dff3ea; --gap:#b4322b; --gap-bg:#fbe4e1;
+  --mark:#ffe27a; --accent:#2b4acb;
+  --head:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+a{color:inherit}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+nav{padding:22px 0;font:800 1.25rem var(--head);letter-spacing:-.02em}
+nav span{background:var(--mark);padding:0 .25em;border-radius:3px}
+h1{font:800 clamp(2.2rem,6vw,3.8rem)/1.02 var(--head);letter-spacing:-.035em;margin:18px 0 14px;max-width:16ch}
+.lede{color:var(--muted);max-width:52ch;margin:0 0 32px;font-size:1.08rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+h2{font:700 1.05rem var(--head);margin:0 0 10px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;
+  min-height:150px;padding:18px;border:2px dashed var(--line);border-radius:10px;cursor:pointer;
+  background:#f8f9fc;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over,.drop:focus-visible{border-color:var(--accent);background:#eef2ff;outline:none}
+.drop.has{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.drop b{font-weight:600}
+.drop small{color:var(--muted)}
+.drop input{display:none}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.tabs button{font:500 .88rem var(--body);border:0;background:#fff;padding:6px 12px;cursor:pointer;color:var(--muted)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;background:#f8f9fc}
+textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.actions{display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+.btn{font:600 1rem var(--body);border:0;border-radius:10px;padding:13px 24px;background:var(--accent);color:#fff;cursor:pointer}
+.btn:hover{background:#2140b3}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:#fff}
+.btn:focus-visible,.tabs button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.msg{color:var(--gap);font-weight:500}
+.hidden{display:none!important}
+#spin{display:inline-block;width:16px;height:16px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes r{to{transform:rotate(360deg)}}
+#results{margin:36px 0 60px}
+.score{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:170px;height:170px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+.ring .bg{stroke:#e5e9f2}
+.ring .fg{stroke-linecap:round;transition:stroke-dashoffset .9s ease-out}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font:800 2.8rem var(--head);letter-spacing:-.03em}
+.ring .num small{font-size:1.2rem;font-weight:700}
+.score h3{font:800 1.9rem/1.1 var(--head);margin:0 0 6px;letter-spacing:-.02em}
+.score p{margin:0;color:var(--muted)}
+.verdict{display:inline-block;background:var(--mark);padding:1px 8px;border-radius:4px}
+.sec{margin-top:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{padding:5px 11px;border-radius:999px;font-size:.92rem;font-weight:500}
+.chips.ok li{background:var(--ok-bg);color:var(--ok)}
+.chips.ok li::before{content:"✓ "}
+.chips.gap li{background:var(--gap-bg);color:var(--gap)}
+.chips.gap li::before{content:"✕ "}
+.list{margin:0;padding-left:1.1em}
+.list li{margin:6px 0}
+.empty{color:var(--muted);margin:0}
+footer{padding:24px 0 40px;color:var(--muted);font-size:.9rem}
+@media print{
+  body{background:#fff} nav,.lede,h1,#form,.actions,footer{display:none!important}
+  .card{border:0;padding:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>Resume<span>Fit</span></nav>
+  <h1>Find out what your resume is missing.</h1>
+  <p class="lede">Upload your resume and the job description. You get a match score, the skills you already cover, the gaps, and what to fix first.</p>
+
+  <form id="form" class="card" novalidate>
+    <div class="grid">
+      <div>
+        <h2>Your resume</h2>
+        <label class="drop" id="dropResume" tabindex="0">
+          <input type="file" id="resume" accept="application/pdf,.pdf">
+          <b>Drop your resume here</b>
+          <small>or click to choose a PDF (max 10 MB)</small>
+        </label>
+      </div>
+      <div>
+        <h2>Job description</h2>
+        <div class="tabs" role="group" aria-label="Job description input">
+          <button type="button" id="tabPdf" aria-pressed="true">PDF</button>
+          <button type="button" id="tabText" aria-pressed="false">Paste text</button>
+        </div>
+        <label class="drop" id="dropJd" tabindex="0">
+          <input type="file" id="jd" accept="application/pdf,.pdf">
+          <b>Drop the job description here</b>
+          <small>or click to choose a PDF (max 10 MB)</small>
+        </label>
+        <textarea id="jdText" class="hidden" placeholder="Paste the job description here"></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="go" type="submit">Check my match</button>
+      <span class="msg" id="err" role="alert"></span>
+    </div>
+  </form>
+
+  <section id="results" class="card hidden" aria-live="polite"></section>
+  <footer>Your files are sent to the Gemini API for analysis and are not stored on this server.</footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const files = {resume: null, jd: null};
+let jdMode = "pdf";
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function setupDrop(zone, input, key){
+  const label = zone.querySelector("b");
+  const sub = zone.querySelector("small");
+  const original = [label.textContent, sub.textContent];
+  function set(file){
+    if (file && !(file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"))){
+      $("#err").textContent = "Only PDF files are supported."; return;
+    }
+    $("#err").textContent = "";
+    files[key] = file || null;
+    zone.classList.toggle("has", !!file);
+    label.textContent = file ? file.name : original[0];
+    sub.textContent = file ? "Click to replace" : original[1];
+  }
+  input.addEventListener("change", () => set(input.files[0]));
+  zone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); input.click(); }});
+  ["dragenter","dragover"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove("over"); }));
+  zone.addEventListener("drop", e => set(e.dataTransfer.files[0]));
+}
+setupDrop($("#dropResume"), $("#resume"), "resume");
+setupDrop($("#dropJd"), $("#jd"), "jd");
+
+function setMode(mode){
+  jdMode = mode;
+  $("#tabPdf").setAttribute("aria-pressed", mode === "pdf");
+  $("#tabText").setAttribute("aria-pressed", mode === "text");
+  $("#dropJd").classList.toggle("hidden", mode !== "pdf");
+  $("#jdText").classList.toggle("hidden", mode !== "text");
+}
+$("#tabPdf").onclick = () => setMode("pdf");
+$("#tabText").onclick = () => setMode("text");
+
+function section(title, node){
+  const s = el("div", "sec");
+  s.append(el("h2", "", title), node);
+  return s;
+}
+function chips(items, cls){
+  if (!items.length) return el("p", "empty", "Nothing to show.");
+  const ul = el("ul", "chips " + cls);
+  items.forEach(t => ul.append(el("li", "", t)));
+  return ul;
+}
+function list(items){
+  if (!items.length) return el("p", "empty", "Nothing to show.");
+  const ul = el("ul", "list");
+  items.forEach(t => ul.append(el("li", "", t)));
+  return ul;
+}
+
+function render(r){
+  const box = $("#results");
+  box.replaceChildren();
+  const s = r.match_score;
+  const color = s >= 75 ? "#14805a" : s >= 50 ? "#c98a00" : "#b4322b";
+  const verdict = s >= 75 ? "Strong match" : s >= 50 ? "Partial match" : "Weak match";
+  const C = 2 * Math.PI * 70;
+
+  const top = el("div", "score");
+  const ring = el("div", "ring");
+  ring.innerHTML = `<svg width="170" height="170" viewBox="0 0 170 170" aria-hidden="true">
+    <circle class="bg" cx="85" cy="85" r="70"/>
+    <circle class="fg" cx="85" cy="85" r="70" stroke="${color}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>`;
+  const num = el("div", "num", String(s));
+  num.append(el("small", "", "%"));
+  ring.append(num);
+  const info = el("div");
+  info.append(el("h3", "", r.candidate_name || "Candidate"));
+  const p = el("p");
+  p.append(el("span", "verdict", verdict), document.createTextNode(" for " + (r.job_role || "this role")));
+  info.append(p);
+  top.append(ring, info);
+  box.append(top);
+
+  const g = el("div", "grid");
+  g.append(section("Skills you already match", chips(r.matching_skills, "ok")));
+  g.append(section("Missing skills", chips(r.missing_skills, "gap")));
+  box.append(g);
+  box.append(section("What to improve", list(r.suggestions)));
+  const g2 = el("div", "grid");
+  g2.append(section("Strengths", list(r.strengths)));
+  g2.append(section("Weaknesses", list(r.weaknesses)));
+  box.append(g2);
+  box.append(section("Interview topics to prepare", list(r.interview_topics)));
+
+  const act = el("div", "actions");
+  const pr = el("button", "btn ghost", "Save as PDF"); pr.type = "button"; pr.onclick = () => window.print();
+  const again = el("button", "btn ghost", "Check another"); again.type = "button";
+  again.onclick = () => $("#form").scrollIntoView();
+  act.append(pr, again);
+  box.append(act);
+
+  box.classList.remove("hidden");
+  box.scrollIntoView({behavior: "smooth"});
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ring.querySelector(".fg").style.strokeDashoffset = C * (1 - s / 100);
+  }));
+}
+
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#err"); err.textContent = "";
+  const text = $("#jdText").value.trim();
+  if (!files.resume) { err.textContent = "Add your resume PDF first."; return; }
+  if (jdMode === "pdf" && !files.jd) { err.textContent = "Add the job description PDF."; return; }
+  if (jdMode === "text" && !text) { err.textContent = "Paste the job description."; return; }
+
+  const fd = new FormData();
+  fd.append("resume", files.resume);
+  if (jdMode === "pdf") fd.append("jd_file", files.jd); else fd.append("jd_text", text);
+
+  const btn = $("#go");
+  btn.disabled = true;
+  btn.replaceChildren(el("span")); btn.firstChild.id = "spin";
+  btn.append("Analyzing…");
+  try {
+    const res = await fetch("/api/analyze", {method: "POST", body: fd});
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || "Something went wrong. Try again.");
+    render(data);
+  } catch (ex) {
+    err.textContent = ex.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Check my match";
+  }
+});
+</script>
+</body>
+</html>
