@@ -4,7 +4,7 @@ An AI-powered web app that compares a resume with a job description and tells yo
 
 Upload your resume as a PDF, add the job description as a PDF or plain text, and get a match score with a clear breakdown in about 10–20 seconds.
 
-**Live demo:** https://your-app-name.onrender.com
+**Live demo:** https://resume-analyzer-k9oe.onrender.com/
 
 <!-- Add a screenshot: save it as screenshot.png in the repo and uncomment the line below -->
 <!-- ![ResumeFit screenshot](screenshot.png) -->
